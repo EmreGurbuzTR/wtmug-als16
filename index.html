@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="İmzaDoğrula" />
-  <meta name="description" content="Resmi evraklardaki ıslak imzaların sahibini doğrulamak için kurumsal PWA uygulaması." />
-  <title>İmzaDoğrula PWA | Kurumsal İmza Doğrulama</title>
+  <meta name="description" content="Resmi evraklardaki ıslak imzaların sahibini dairesel çerçeve ve kapsamlı çok ölçekli/açılı tarama ile doğrulayan kurumsal PWA." />
+  <title>İmzaDoğrula PWA | Kurumsal Islak İmza Doğrulama</title>
 
-  <!-- Dinamik PWA Manifest (Tek dosya uyumlu) -->
+  <!-- Dinamik PWA Manifest (Tek dosya Blob URL) -->
   <link id="pwa-manifest" rel="manifest" href="" />
 
   <!-- Google Fonts: Inter -->
@@ -33,30 +33,25 @@
   </script>
 
   <style>
-    /* Genel dokunmatik ve kaydırma optimizasyonları */
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* Çizim ve kırpma tuvalleri için dokunmatik kaydırmayı engelle */
     .touch-canvas {
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
 
-    /* Özel range slider stili */
     input[type="range"] {
       accent-color: #1e3a8a;
     }
 
-    /* Daire ve Dikdörtgen çerçeve rehber animasyonu */
     .guide-pulse {
-      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.55);
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.58);
     }
 
-    /* Yumuşak adım geçişi */
     .fade-in {
       animation: fadeIn 0.25s ease-out forwards;
     }
@@ -68,12 +63,11 @@
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
 
-  <!-- Üst Kurumsal Başlık (PWA App Bar) -->
+  <!-- Üst Kurumsal Başlık -->
   <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner shrink-0">
-          <!-- İmza / Doğrulama İkonu -->
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 19.5h-15" />
@@ -81,7 +75,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">İmzaDoğrula PWA</h1>
-          <p class="text-[11px] text-slate-300 font-medium">Resmi Evrak Islak İmza Kontrol Sistemi</p>
+          <p class="text-[11px] text-slate-300 font-medium">Dairesel Çerçeveli Hassas İmza Doğrulama</p>
         </div>
       </div>
 
@@ -119,7 +113,7 @@
     </div>
   </header>
 
-  <!-- Bildirim / Toast Alanı (alert() yerine kullanılır) -->
+  <!-- Bildirim / Toast Alanı -->
   <div id="toast-container" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none hidden">
     <div id="toast-box" class="px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2.5 border pointer-events-auto">
       <span id="toast-icon"></span>
@@ -127,43 +121,23 @@
     </div>
   </div>
 
-  <!-- Ana İçerik Alanı -->
+  <!-- Ana İçerik -->
   <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-12">
 
     <!-- =========================================================
-         ADIM 1: AYARLAR VE KURULUM (Kontrolör Ekranı)
+         ADIM 1: KONTROLÖR AYARLARI
     ========================================================== -->
     <section id="step-1" class="fade-in space-y-5">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs font-bold uppercase tracking-wider mb-1">Kontrolör Ekranı</span>
-            <h2 class="text-xl font-bold text-slate-900">Doğrulama Ayarları</h2>
-          </div>
+        <div class="mb-5">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs font-bold uppercase tracking-wider mb-1">Kontrolör Ekranı</span>
+          <h2 class="text-xl font-bold text-slate-900">Doğrulama Ayarları</h2>
         </div>
 
-        <!-- 1. Çerçeve Şekli Seçimi -->
+        <!-- 1. Ardışık İmza Sayısı -->
         <div class="mb-6">
-          <label class="block text-sm font-bold text-slate-800 mb-2">1. İmza Çerçeve Şekli</label>
-          <p class="text-xs text-slate-500 mb-3">Hem evrak fotoğrafı çekiminde hem de dokunmatik imza ekranında aynı çerçeve kullanılır.</p>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" data-shape="rect"
-              class="shape-btn p-4 rounded-xl border-2 border-blue-700 bg-blue-50/70 text-blue-950 flex flex-col items-center gap-2.5 transition">
-              <div class="w-16 h-10 rounded-md border-2 border-dashed border-blue-700 bg-white"></div>
-              <span class="text-sm font-bold">Dikdörtgen</span>
-            </button>
-            <button type="button" data-shape="circle"
-              class="shape-btn p-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 flex flex-col items-center gap-2.5 transition">
-              <div class="w-11 h-11 rounded-full border-2 border-dashed border-slate-500 bg-slate-50"></div>
-              <span class="text-sm font-bold">Daire</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 2. Ardışık İmza Sayısı -->
-        <div class="mb-6">
-          <label class="block text-sm font-bold text-slate-800 mb-2">2. Ardışık İmza Sayısı</label>
-          <p class="text-xs text-slate-500 mb-3">İmza sahibinin dokunmatik ekrana art arda atacağı imza adedi.</p>
+          <label class="block text-sm font-bold text-slate-800 mb-2">1. Ardışık İmza Sayısı</label>
+          <p class="text-xs text-slate-500 mb-3">İmza sahibinin dokunmatik daire içine art arda atacağı imza adedi.</p>
           <div class="grid grid-cols-3 gap-3">
             <button type="button" data-count="3"
               class="count-btn py-3.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-base hover:border-slate-300 transition">
@@ -180,29 +154,56 @@
           </div>
         </div>
 
-        <!-- 3. Doğrulama Benzerlik Eşiği -->
+        <!-- 2. Benzerlik Eşiği -->
         <div class="mb-6">
           <div class="flex items-center justify-between mb-2">
-            <label for="threshold-slider" class="text-sm font-bold text-slate-800">3. Doğrulama Benzerlik Eşiği</label>
+            <label for="threshold-slider" class="text-sm font-bold text-slate-800">2. Doğrulama Benzerlik Eşiği</label>
             <span id="threshold-display" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-sm font-extrabold">%75</span>
           </div>
-          <p class="text-xs text-slate-500 mb-3">Dokunmatik imzalardan en az 1 tanesi bu eşiğin üzerinde (veya eşit) örtüşürse doğrulama başarılı sayılır.</p>
+          <p class="text-xs text-slate-500 mb-3">Dokunmatik imzalardan en az 1 tanesinin maksimum örtüşmesi bu eşiğe ulaşır veya geçerse doğrulama başarılı sayılır.</p>
 
           <input id="threshold-slider" type="range" min="50" max="95" step="1" value="75"
             class="w-full h-2.5 bg-slate-200 rounded-lg cursor-pointer mb-3" />
 
           <div class="flex items-center justify-between text-[11px] text-slate-400 font-semibold mb-3">
-            <span>%50 (Esnek)</span>
-            <span>%75 (Standart)</span>
-            <span>%85 (Yüksek)</span>
-            <span>%95 (Çok Sıkı)</span>
+            <span>%50</span>
+            <span>%70</span>
+            <span>%75</span>
+            <span>%85</span>
+            <span>%95</span>
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button type="button" data-thresh="60" class="thresh-quick px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">%60</button>
-            <button type="button" data-thresh="75" class="thresh-quick px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-700 bg-blue-50 text-blue-900 transition">%75 (Önerilen)</button>
-            <button type="button" data-thresh="85" class="thresh-quick px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">%85 (Yüksek)</button>
-            <button type="button" data-thresh="90" class="thresh-quick px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">%90 (Sıkı)</button>
+            <button type="button" data-thresh="70" class="thresh-quick px-3.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">%70</button>
+            <button type="button" data-thresh="75" class="thresh-quick px-3.5 py-1.5 rounded-lg text-xs font-bold border border-blue-700 bg-blue-50 text-blue-900 transition">%75 (Varsayılan)</button>
+            <button type="button" data-thresh="85" class="thresh-quick px-3.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">%85 (Yüksek)</button>
+          </div>
+        </div>
+
+        <!-- Kapsamlı Tarama Motoru Bilgi Kartı -->
+        <div class="mb-6 rounded-2xl bg-slate-900 text-slate-100 p-4 sm:p-5 border border-slate-800">
+          <div class="flex items-center gap-2.5 mb-2.5">
+            <div class="w-8 h-8 rounded-full border-2 border-dashed border-blue-400 flex items-center justify-center shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Dairesel Çerçeve &amp; Kapsamlı Tarama Motoru</h3>
+              <p class="text-[11px] text-slate-400">Web Worker ile arka planda tam hassasiyetli eşleştirme</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div class="bg-slate-800/80 rounded-xl p-2.5 border border-slate-700/70">
+              <p class="text-slate-400 text-[11px]">Ölçek Tarama</p>
+              <p class="font-bold text-white mt-0.5">41 Ölçek (%80–%120, 1'er)</p>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-2.5 border border-slate-700/70">
+              <p class="text-slate-400 text-[11px]">Açı Tarama</p>
+              <p class="font-bold text-white mt-0.5">61 Açı (-30°..+30°, 1'er)</p>
+            </div>
+            <div class="bg-slate-800/80 rounded-xl p-2.5 border border-slate-700/70">
+              <p class="text-slate-400 text-[11px]">Her Pozda Kaydırma</p>
+              <p class="font-bold text-blue-300 mt-0.5">2.501 Poz × 625 (1px X/Y)</p>
+            </div>
           </div>
         </div>
 
@@ -217,7 +218,7 @@
     </section>
 
     <!-- =========================================================
-         ADIM 2: EVRAK İMZASI YÜKLEME / FOTOĞRAF ÇEKME (Kontrolör)
+         ADIM 2: EVRAK İMZASINI YÜKLEME (Kontrolör)
     ========================================================== -->
     <section id="step-2" class="hidden fade-in space-y-5">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
@@ -225,14 +226,14 @@
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 text-xs font-bold uppercase tracking-wider mb-1">Kontrolör Ekranı</span>
             <h2 class="text-xl font-bold text-slate-900">Resmi Evrak İmzasını Alın</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Kamerayla fotoğraf çekin, galeriden yükleyin veya test için örnek imza kullanın.</p>
+            <p class="text-xs text-slate-500 mt-0.5">İmzayı dairesel çerçeveye oturtarak kamerayla çekin, galeriden yükleyin veya örnek imza kullanın.</p>
           </div>
-          <button id="btn-back-step-1" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <button id="btn-back-step-1" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-200 shrink-0">
             ← Ayarlar
           </button>
         </div>
 
-        <!-- Kaynak Seçim Butonları -->
+        <!-- Kaynak Butonları -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5">
           <button id="btn-open-camera" type="button"
             class="py-3 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
@@ -256,17 +257,16 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
             </svg>
-            <span>Örnek İmza</span>
+            <span>Örnek İmza Yükle</span>
           </button>
         </div>
 
-        <!-- Canlı Kamera Alanı -->
+        <!-- Canlı Kamera Alanı (Yalnızca Dairesel Rehber) -->
         <div id="camera-panel" class="hidden mb-5">
           <div class="relative bg-black rounded-2xl overflow-hidden aspect-[4/3] flex items-center justify-center">
             <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
-            <!-- Rehber Çerçeve -->
             <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div id="camera-guide-frame" class="border-2 border-dashed border-emerald-400 guide-pulse transition-all"></div>
+              <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-full border-2 border-dashed border-emerald-400 guide-pulse"></div>
             </div>
             <div class="absolute bottom-3 inset-x-0 flex justify-center gap-3 px-4">
               <button id="btn-capture-photo" type="button"
@@ -282,29 +282,29 @@
           </div>
         </div>
 
-        <!-- Kırpma, Hizalama ve Arka Plan Temizleme Alanı -->
+        <!-- Dairesel Kırpma ve Mürekkep Maskesi Alanı -->
         <div id="crop-panel" class="hidden space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-            <!-- Sol: Konumlandırma & Yakınlaştırma -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col items-center">
-              <p class="text-xs font-bold text-slate-700 mb-2 self-start">1. İmzayı Çerçeveye Oturtun (Sürükle & Yakınlaştır)</p>
-              <div id="crop-wrapper" class="relative overflow-hidden bg-slate-200 border-2 border-blue-700 shadow-inner flex items-center justify-center">
-                <canvas id="crop-canvas" class="touch-canvas cursor-move block"></canvas>
+            <!-- Sol: Dairesel Konumlandırma & Yakınlaştırma -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col items-center">
+              <p class="text-xs font-bold text-slate-700 mb-3 self-start">1. İmzayı Daireye Oturtun (Sürükle &amp; Yakınlaştır)</p>
+              <div class="relative w-[220px] h-[220px] rounded-full overflow-hidden bg-slate-200 border-2 border-blue-700 shadow-inner flex items-center justify-center">
+                <canvas id="crop-canvas" width="220" height="220" class="touch-canvas cursor-move block"></canvas>
               </div>
-              <div class="w-full mt-3 flex items-center gap-2.5">
+              <div class="w-full mt-3.5 flex items-center gap-2.5">
                 <span class="text-xs font-semibold text-slate-600">Yakınlaştır</span>
                 <input id="zoom-slider" type="range" min="0.4" max="3" step="0.05" value="1" class="flex-1 h-2 bg-slate-200 rounded-lg cursor-pointer" />
                 <span id="zoom-val" class="text-xs font-bold text-slate-800 w-10 text-right">1.0x</span>
               </div>
             </div>
 
-            <!-- Sağ: Mürekkep Maskesi Önizlemesi -->
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col items-center">
-              <p class="text-xs font-bold text-slate-700 mb-2 self-start">2. Arka Plan Temizleme (Mürekkep Önizleme)</p>
-              <div id="preview-wrapper" class="relative overflow-hidden bg-white border-2 border-slate-300 shadow-inner flex items-center justify-center">
-                <canvas id="ink-preview-canvas" class="block"></canvas>
+            <!-- Sağ: Dairesel Mürekkep Maskesi Önizlemesi -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col items-center">
+              <p class="text-xs font-bold text-slate-700 mb-3 self-start">2. Arka Plan Temizleme (Mürekkep Önizleme)</p>
+              <div class="relative w-[220px] h-[220px] rounded-full overflow-hidden bg-white border-2 border-slate-300 shadow-inner flex items-center justify-center">
+                <canvas id="ink-preview-canvas" width="220" height="220" class="block"></canvas>
               </div>
-              <div class="w-full mt-3 flex items-center gap-2.5">
+              <div class="w-full mt-3.5 flex items-center gap-2.5">
                 <span class="text-xs font-semibold text-slate-600">Eşik</span>
                 <input id="ink-threshold-slider" type="range" min="50" max="230" step="2" value="145" class="flex-1 h-2 bg-slate-200 rounded-lg cursor-pointer" />
                 <span id="ink-threshold-val" class="text-xs font-bold text-slate-800 w-8 text-right">145</span>
@@ -322,9 +322,9 @@
           </button>
         </div>
 
-        <!-- Boş Durum Mesajı -->
+        <!-- Boş Durum -->
         <div id="empty-upload-state" class="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center bg-slate-50/70">
-          <div class="w-12 h-12 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center mx-auto mb-3">
+          <div class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center mx-auto mb-3 border-2 border-dashed border-slate-400">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
             </svg>
@@ -336,30 +336,30 @@
     </section>
 
     <!-- =========================================================
-         ADIM 3: ARDIŞIK İMZA ALMA (İmza Sahibi Ekranı)
+         ADIM 3: ARDIŞIK İMZA ALMA (İmza Sahibi - Referans Gizli)
     ========================================================== -->
     <section id="step-3" class="hidden fade-in space-y-4">
-      <!-- Zorunlu Kontrolör Uyarısı -->
-      <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 shadow-sm flex items-start gap-3">
-        <div class="w-9 h-9 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center shrink-0 mt-0.5">
+      <!-- Zorunlu Kontrolör Güvenlik Uyarısı -->
+      <div class="bg-amber-50 border-2 border-amber-500 rounded-2xl p-4 shadow-sm flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
           </svg>
         </div>
         <div>
-          <p class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-0.5">Güvenlik Uyarısı</p>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-amber-900 mb-0.5">Kontrolör Güvenlik Uyarısı</p>
           <p class="text-sm sm:text-base font-bold text-amber-950 leading-snug">
             Sayın kontrolör, imzalı evrakı imza sahibinin göremeyeceği bir konumda tutunuz.
           </p>
         </div>
       </div>
 
-      <!-- İmza Çizim Kartı -->
+      <!-- Dairesel Dokunmatik İmza Kartı -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
         <div class="flex items-center justify-between mb-3">
           <div>
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider mb-1">İmza Sahibi Ekranı</span>
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Çerçeve İçine İmzanızı Atın</h2>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Daire İçine İmzanızı Atın</h2>
           </div>
           <div class="text-right">
             <span id="sig-progress-badge" class="inline-block px-3 py-1.5 rounded-xl bg-blue-900 text-white text-sm font-extrabold">
@@ -374,15 +374,15 @@
         </div>
 
         <p class="text-xs text-slate-500 mb-4">
-          Lütfen işaret parmağınızın ucuyla (veya fare ile) aşağıdaki alanın içine doğal imzanızı atınız.
+          Lütfen <strong>işaret parmağınızın tırnak ucuyla</strong> aşağıdaki dairenin içine doğal imzanızı atınız.
         </p>
 
-        <!-- Dokunmatik İmza Tuvali -->
+        <!-- Dairesel Dokunmatik Tuval -->
         <div class="flex justify-center mb-5">
-          <div id="sig-pad-wrapper" class="relative bg-slate-50 border-2 border-dashed border-blue-700 shadow-inner overflow-hidden flex items-center justify-center">
+          <div id="sig-pad-wrapper" class="relative rounded-full bg-slate-50 border-2 border-dashed border-blue-700 shadow-inner overflow-hidden flex items-center justify-center">
             <canvas id="sig-canvas" class="touch-canvas block cursor-crosshair bg-white"></canvas>
             <div id="sig-placeholder" class="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span class="text-slate-300 font-semibold text-sm select-none">Buraya İmza Atınız</span>
+              <span class="text-slate-300 font-semibold text-sm select-none">Daire İçine İmza Atınız</span>
             </div>
           </div>
         </div>
@@ -399,7 +399,7 @@
 
           <button id="btn-next-sig" type="button"
             class="py-3.5 px-4 rounded-xl bg-blue-800 hover:bg-blue-900 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2">
-            <span id="btn-next-sig-text">Kaydet ve Sonrakine Geç</span>
+            <span id="btn-next-sig-text">Sonraki İmza</span>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
             </svg>
@@ -409,71 +409,91 @@
     </section>
 
     <!-- =========================================================
-         ADIM 4: KARŞILAŞTIRMA VE SONUÇ EKRANI
+         ADIM 4: WEB WORKER ANALİZİ VE SONUÇ EKRANI
     ========================================================== -->
     <section id="step-4" class="hidden fade-in space-y-5">
-      <!-- Asenkron Analiz İlerleme Paneli -->
-      <div id="analysis-progress-panel" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 text-center space-y-4">
-        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-700 mx-auto flex items-center justify-center">
-          <svg class="w-7 h-7 animate-spin" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-          </svg>
+      <!-- Canlı Telemetrili Analiz İlerleme Paneli -->
+      <div id="analysis-progress-panel" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-7 space-y-5">
+        <div class="text-center space-y-2">
+          <div class="w-14 h-14 rounded-full bg-blue-50 text-blue-700 mx-auto flex items-center justify-center border border-blue-200">
+            <svg class="w-7 h-7 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+            </svg>
+          </div>
+          <h2 id="analysis-title-text" class="text-lg sm:text-xl font-bold text-slate-900">İmza 1 / 5 analiz ediliyor...</h2>
+          <p class="text-xs text-slate-500">41 ölçek (%80–%120) × 61 açı (-30°..+30°) × 625 kaydırma (1px X/Y)</p>
         </div>
-        <div>
-          <h2 class="text-lg sm:text-xl font-bold text-slate-900">İmzalar Karşılaştırılıyor...</h2>
-          <p id="analysis-status-text" class="text-xs sm:text-sm text-slate-500 mt-1">
-            Çok ölçekli (%80–%120) ve X-Y ekseninde gezdirmeli örtüşme taraması başlatılıyor...
-          </p>
+
+        <!-- İlerleme Çubuğu -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-slate-600">Genel İlerleme</span>
+            <span id="analysis-percent-text" class="text-blue-800">%0</span>
+          </div>
+          <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div id="analysis-progress-bar" class="h-full bg-blue-700 transition-all duration-150" style="width: 0%"></div>
+          </div>
         </div>
-        <div class="w-full max-w-md mx-auto h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
-          <div id="analysis-progress-bar" class="h-full bg-blue-700 transition-all duration-200" style="width: 0%"></div>
+
+        <!-- Canlı Telemetri Kartları -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <p class="text-[11px] font-semibold text-slate-500">Anlık Ölçek</p>
+            <p id="tel-scale" class="text-base font-extrabold text-slate-900 mt-0.5">%80</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <p class="text-[11px] font-semibold text-slate-500">Test Edilen Poz</p>
+            <p id="tel-poses" class="text-base font-extrabold text-blue-800 mt-0.5">0 / 2.501</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <p class="text-[11px] font-semibold text-slate-500">İmza Başına Kaydırma</p>
+            <p id="tel-shifts" class="text-base font-extrabold text-slate-900 mt-0.5">1.563.125</p>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <p class="text-[11px] font-semibold text-slate-500">Geçen Süre</p>
+            <p id="tel-elapsed" class="text-base font-extrabold text-emerald-700 mt-0.5">0.0 sn</p>
+          </div>
         </div>
-        <p id="analysis-percent-text" class="text-xs font-extrabold text-blue-800">%0</p>
       </div>
 
-      <!-- Sonuç İçerik Kapsayıcısı -->
+      <!-- Sonuç İçeriği -->
       <div id="results-content" class="hidden space-y-5">
-        <!-- Büyük Durum Kartı (Yeşil veya Kırmızı) -->
+        <!-- Büyük Karar Kartı -->
         <div id="result-banner" class="rounded-2xl p-6 sm:p-8 text-center shadow-lg border-2">
-          <div id="result-icon-wrap" class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center shadow-inner">
-            <!-- JS ile doldurulur -->
-          </div>
-          <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
-            <!-- İMZA SAHİBİ DOĞRULANDI. / İMZA SAHİBİ DOĞRULANMADI. -->
-          </h2>
-          <p id="result-subtitle" class="text-sm sm:text-base font-medium opacity-90"></p>
+          <div id="result-icon-wrap" class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center shadow-inner"></div>
+          <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2"></h2>
+          <p id="result-subtitle" class="text-sm sm:text-base font-medium opacity-95"></p>
         </div>
 
         <!-- Özet Metrikler -->
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
-            <p class="text-[11px] font-bold uppercase text-slate-500 mb-1">En Yüksek Örtüşme</p>
+            <p class="text-[11px] font-bold uppercase text-slate-500 mb-1">Genel Maksimum Benzerlik</p>
             <p id="stat-max-score" class="text-2xl font-extrabold text-slate-900">%0</p>
             <p id="stat-best-index" class="text-[11px] font-semibold text-slate-500 mt-0.5">-</p>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
-            <p class="text-[11px] font-bold uppercase text-slate-500 mb-1">Belirlenen Eşik</p>
-            <p id="stat-threshold" class="text-2xl font-extrabold text-blue-800">%75</p>
-            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Doğrulama Sınırı</p>
+            <p class="text-[11px] font-bold uppercase text-slate-500 mb-1">En İyi Poz Parametreleri</p>
+            <p id="stat-best-pose" class="text-sm font-extrabold text-blue-900 mt-1">-</p>
+            <p id="stat-best-shift" class="text-[11px] font-semibold text-slate-500 mt-1">-</p>
           </div>
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm text-center">
-            <p class="text-[11px] font-bold uppercase text-slate-500 mb-1">Eşiği Geçen</p>
+            <p class="text-[11px] font-bold uppercase text-slate-500 mb-1">Eşik / Geçen İmza</p>
             <p id="stat-passed-count" class="text-2xl font-extrabold text-slate-900">0 / 5</p>
-            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">En az 1 gerekli</p>
+            <p id="stat-threshold" class="text-[11px] font-semibold text-blue-800 mt-0.5">Eşik: %75</p>
           </div>
         </div>
 
-        <!-- Detaylı Kontrolör Analiz Raporu -->
+        <!-- Detaylı Karşılaştırma Raporu -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h3 class="text-lg font-bold text-slate-900">Detaylı Karşılaştırma Raporu</h3>
-              <p class="text-xs text-slate-500">Her imza %80–%120 ölçek aralığında ve X-Y ekseninde gezdirilerek en yüksek örtüşme konumu bulundu.</p>
+              <h3 class="text-lg font-bold text-slate-900">Detaylı İmza Karşılaştırma Raporu</h3>
+              <p class="text-xs text-slate-500">Mavi: Referans evrak imzası • Yeşil/Kırmızı: En iyi ölçek, açı ve X/Y kaydırma ile hizalanmış dokunmatik imza.</p>
             </div>
-            <!-- Referans Küçük Önizleme -->
             <div class="flex items-center gap-2.5 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 self-start">
-              <img id="report-ref-img" src="" alt="Referans İmza" class="w-16 h-10 object-contain bg-white rounded border border-slate-200" />
+              <img id="report-ref-img" src="" alt="Referans İmza" class="w-12 h-12 rounded-full object-contain bg-white border border-slate-200" />
               <div class="text-xs">
                 <p class="font-bold text-slate-800">Referans Evrak</p>
                 <p class="text-[11px] text-blue-700 font-semibold">Mavi katman</p>
@@ -481,10 +501,8 @@
             </div>
           </div>
 
-          <!-- İmza Kartları Listesi -->
-          <div id="report-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <!-- JS ile doldurulur -->
-          </div>
+          <!-- Dairesel Önizlemeli Kartlar -->
+          <div id="report-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
 
           <button id="btn-new-verification" type="button"
             class="w-full py-3.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
@@ -504,20 +522,20 @@
       'use strict';
 
       /* =====================================================================
-         1. PWA MANIFEST KURULUMU (Tek Dosya Data-URL Manifest)
+         1. PWA MANIFEST KURULUMU (Tek Dosya Blob URL)
       ===================================================================== */
       try {
         const manifestObj = {
           name: 'İmzaDoğrula PWA',
           short_name: 'İmzaDoğrula',
-          description: 'Resmi evraklardaki ıslak imzaların sahibini doğrulama uygulaması',
+          description: 'Resmi evraklardaki ıslak imzaların sahibini dairesel çerçeve ile doğrulama uygulaması',
           start_url: '.',
           display: 'standalone',
           background_color: '#f1f5f9',
           theme_color: '#0f172a',
           icons: [
             {
-              src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><path d="M44 136h104M58 118l72-72 16 16-72 72-22 6z" stroke="#3b82f6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'),
+              src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="96" fill="#0f172a"/><circle cx="96" cy="96" r="76" stroke="#3b82f6" stroke-width="8" stroke-dasharray="14 10" fill="none"/><path d="M58 122l64-64 14 14-64 64-20 6z" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'),
               sizes: '192x192',
               type: 'image/svg+xml'
             }
@@ -530,31 +548,38 @@
       }
 
       /* =====================================================================
-         2. UYGULAMA DURUMU (STATE)
+         2. SABİTLER VE UYGULAMA DURUMU (STATE)
       ===================================================================== */
-      const GRID_SIZE = 64; // Çok ölçekli + gezdirmeli tarama için 64x64 çalışma ızgarası
-      const SCALES = [0.80, 0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15, 1.20]; // %80 - %120 arası 9 ölçek
-      const MAX_SHIFT = 16; // X ve Y eksenlerinde -16px ila +16px gezdirme aralığı
+      const GRID_SIZE = 64;
+      const INNER_FIT = 44; // 64x64 içinde 44x44 alan (merkez 32,32)
+      const PAD = 24;
+      const STRIDE = GRID_SIZE + PAD * 2; // 112
+      const MAX_SHIFT = 12; // -12..+12 (25x25 = 625 kaydırma)
+      const TOTAL_POSES = 41 * 61; // 2.501 poz
+      const SHIFTS_PER_SIG = TOTAL_POSES * 625; // 1.563.125 karşılaştırma
 
       const state = {
         step: 1,
-        shape: 'rect',       // 'rect' | 'circle'
         count: 5,            // 3 | 5 | 10
-        threshold: 75,       // 50 - 95 arası (varsayılan %75)
+        threshold: 75,       // 50 - 95 (varsayılan %75)
         cameraStream: null,
-        refImage: null,      // HTMLImageElement
+        refImage: null,
         refTransform: { scale: 1, x: 0, y: 0 },
-        inkThreshold: 145,   // 50 - 230 arası
-        refModel: null,      // { grid, blur, normSq, sum, aspect }
+        inkThreshold: 145,
+        refGrid: null,       // Uint8Array(64*64)
+        refBlur: null,       // Float32Array(112*112)
+        refCount: 0,
         refCleanDataUrl: '',
-        rawSignatures: [],   // [{ index, dataUrl, croppedCanvas, aspect }]
-        signatures: [],      // Analiz sonrası: [{ index, dataUrl, score, passed, bestScale, bestDx, bestDy, overlayDataUrl }]
+        rawSignatures: [],   // [{ index, dataUrl, grid, ptsX, ptsY }]
+        signatures: [],      // Worker sonuçları
         currentSigIndex: 0,
         hasDrawnCurrent: false,
+        activeWorker: null,
+        elapsedTimer: null,
       };
 
       /* =====================================================================
-         3. YARDIMCI BİLDİRİM (TOAST) FONKSİYONU
+         3. TOAST BİLDİRİM YARDIMCISI (alert() kullanılmaz)
       ===================================================================== */
       let toastTimer = null;
       function showToast(message, type = 'info') {
@@ -584,12 +609,22 @@
       }
 
       /* =====================================================================
-         4. ADIM YÖNETİMİ (STEPPER)
+         4. ADIM YÖNETİMİ VE SIFIRLAMA
       ===================================================================== */
-      function goToStep(stepNum) {
-        if (stepNum !== 2) {
-          stopCamera();
+      function terminateWorker() {
+        if (state.activeWorker) {
+          state.activeWorker.terminate();
+          state.activeWorker = null;
         }
+        if (state.elapsedTimer) {
+          clearInterval(state.elapsedTimer);
+          state.elapsedTimer = null;
+        }
+      }
+
+      function goToStep(stepNum) {
+        if (stepNum !== 2) stopCamera();
+        if (stepNum !== 4) terminateWorker();
         state.step = stepNum;
 
         [1, 2, 3, 4].forEach((n) => {
@@ -615,9 +650,8 @@
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
-        if (stepNum === 2) {
-          updateCropCanvasDimensions();
-          if (state.refImage) renderCropAndInkPreview();
+        if (stepNum === 2 && state.refImage) {
+          renderCropAndInkPreview();
         } else if (stepNum === 3) {
           initSignatureStep();
         }
@@ -625,9 +659,12 @@
 
       function resetAll() {
         stopCamera();
+        terminateWorker();
         state.refImage = null;
         state.refTransform = { scale: 1, x: 0, y: 0 };
-        state.refModel = null;
+        state.refGrid = null;
+        state.refBlur = null;
+        state.refCount = 0;
         state.refCleanDataUrl = '';
         state.rawSignatures = [];
         state.signatures = [];
@@ -645,20 +682,8 @@
       document.getElementById('btn-new-verification').addEventListener('click', resetAll);
 
       /* =====================================================================
-         5. ADIM 1: AYARLAR ETKİLEŞİMLERİ
+         5. ADIM 1: AYARLAR
       ===================================================================== */
-      document.querySelectorAll('.shape-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.shape = btn.dataset.shape;
-          document.querySelectorAll('.shape-btn').forEach((b) => {
-            const active = b.dataset.shape === state.shape;
-            b.className = active
-              ? 'shape-btn p-4 rounded-xl border-2 border-blue-700 bg-blue-50/70 text-blue-950 flex flex-col items-center gap-2.5 transition'
-              : 'shape-btn p-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 hover:border-slate-300 flex flex-col items-center gap-2.5 transition';
-          });
-        });
-      });
-
       document.querySelectorAll('.count-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.count = parseInt(btn.dataset.count, 10);
@@ -682,8 +707,8 @@
         document.querySelectorAll('.thresh-quick').forEach((b) => {
           const active = parseInt(b.dataset.thresh, 10) === state.threshold;
           b.className = active
-            ? 'thresh-quick px-3 py-1.5 rounded-lg text-xs font-bold border border-blue-700 bg-blue-50 text-blue-900 transition'
-            : 'thresh-quick px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition';
+            ? 'thresh-quick px-3.5 py-1.5 rounded-lg text-xs font-bold border border-blue-700 bg-blue-50 text-blue-900 transition'
+            : 'thresh-quick px-3.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition';
         });
       }
 
@@ -696,48 +721,21 @@
       document.getElementById('btn-back-step-1').addEventListener('click', () => goToStep(1));
 
       /* =====================================================================
-         6. ADIM 2: KAMERA, DOSYA YÜKLEME, ÖRNEK İMZA VE KIRPMA
+         6. ADIM 2: KAMERA, DOSYA YÜKLEME, ÖRNEK İMZA VE DAİRESEL KIRPMA
       ===================================================================== */
       const cameraPanel = document.getElementById('camera-panel');
       const cameraVideo = document.getElementById('camera-video');
-      const cameraGuideFrame = document.getElementById('camera-guide-frame');
       const cropCanvas = document.getElementById('crop-canvas');
       const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
       const inkPreviewCanvas = document.getElementById('ink-preview-canvas');
-      const inkPreviewCtx = inkPreviewCanvas.getContext('2d');
-      const cropWrapper = document.getElementById('crop-wrapper');
-      const previewWrapper = document.getElementById('preview-wrapper');
-
-      function getShapeDims() {
-        return state.shape === 'circle'
-          ? { w: 220, h: 220, isCircle: true }
-          : { w: 280, h: 175, isCircle: false };
-      }
-
-      function updateCropCanvasDimensions() {
-        const { w, h, isCircle } = getShapeDims();
-        cropCanvas.width = w;
-        cropCanvas.height = h;
-        inkPreviewCanvas.width = w;
-        inkPreviewCanvas.height = h;
-
-        const radiusClass = isCircle ? 'rounded-full' : 'rounded-xl';
-        cropWrapper.className = `relative overflow-hidden bg-slate-200 border-2 border-blue-700 shadow-inner flex items-center justify-center ${radiusClass}`;
-        previewWrapper.className = `relative overflow-hidden bg-white border-2 border-slate-300 shadow-inner flex items-center justify-center ${radiusClass}`;
-
-        // Kamera rehber çerçevesini güncelle
-        cameraGuideFrame.className = isCircle
-          ? 'w-48 h-48 sm:w-56 sm:h-56 rounded-full border-2 border-dashed border-emerald-400 guide-pulse transition-all'
-          : 'w-64 h-40 sm:w-80 sm:h-48 rounded-xl border-2 border-dashed border-emerald-400 guide-pulse transition-all';
-      }
+      const inkPreviewCtx = inkPreviewCanvas.getContext('2d', { willReadFrequently: true });
 
       async function openCamera() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Bu cihazda veya tarayıcıda kamera erişimi desteklenmiyor. Lütfen fotoğraf yükleyin.', 'error');
+          showToast('Bu cihazda kamera erişimi desteklenmiyor. Lütfen fotoğraf yükleyin.', 'error');
           return;
         }
         try {
-          updateCropCanvasDimensions();
           const stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
             audio: false
@@ -781,33 +779,32 @@
         reader.readAsDataURL(file);
       });
 
-      // Test kolaylığı için gerçekçi örnek ıslak imza oluşturucu
+      // Gerçekçi örnek el yazısı ıslak imza üretici
       document.getElementById('btn-load-sample').addEventListener('click', () => {
         const c = document.createElement('canvas');
-        c.width = 400;
-        c.height = 240;
+        c.width = 320;
+        c.height = 320;
         const ctx = c.getContext('2d');
-        // Hafif kağıt tonu
         ctx.fillStyle = '#f8f6f0';
         ctx.fillRect(0, 0, c.width, c.height);
-        // Kurumsal ıslak imza çizgisi (mavi/siyah kalem)
+
         ctx.strokeStyle = '#1e293b';
         ctx.lineWidth = 4.2;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(75, 145);
-        ctx.bezierCurveTo(95, 55, 130, 50, 120, 135);
-        ctx.bezierCurveTo(115, 165, 155, 95, 175, 115);
-        ctx.bezierCurveTo(190, 130, 180, 150, 210, 120);
-        ctx.bezierCurveTo(235, 95, 255, 70, 245, 130);
-        ctx.bezierCurveTo(240, 155, 285, 115, 315, 125);
+        ctx.moveTo(62, 182);
+        ctx.bezierCurveTo(82, 92, 118, 84, 108, 170);
+        ctx.bezierCurveTo(104, 198, 140, 128, 158, 148);
+        ctx.bezierCurveTo(172, 162, 166, 182, 192, 152);
+        ctx.bezierCurveTo(214, 126, 232, 105, 224, 164);
+        ctx.bezierCurveTo(220, 186, 252, 148, 272, 158);
         ctx.stroke();
-        // Alt çizgi paraf
+
         ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.moveTo(90, 168);
-        ctx.quadraticCurveTo(205, 150, 325, 162);
+        ctx.moveTo(76, 206);
+        ctx.quadraticCurveTo(172, 188, 266, 200);
         ctx.stroke();
 
         loadReferenceImage(c.toDataURL('image/png'));
@@ -818,11 +815,7 @@
         const img = new Image();
         img.onload = () => {
           state.refImage = img;
-          updateCropCanvasDimensions();
-          // Başlangıç ölçeğini çerçeveye sığacak şekilde ayarla
-          const scaleX = cropCanvas.width / img.width;
-          const scaleY = cropCanvas.height / img.height;
-          const initialScale = Math.max(scaleX, scaleY);
+          const initialScale = Math.max(cropCanvas.width / img.width, cropCanvas.height / img.height);
           state.refTransform = { scale: initialScale, x: 0, y: 0 };
 
           const zoomSlider = document.getElementById('zoom-slider');
@@ -839,7 +832,6 @@
         img.src = src;
       }
 
-      // Kırpma tuvali sürükleme (pan)
       let isDraggingCrop = false;
       let dragStart = { x: 0, y: 0 };
 
@@ -873,23 +865,20 @@
         if (state.refImage) renderCropAndInkPreview();
       });
 
-      // Evrak fotoğrafını çiz ve arka planı temizlenmiş mürekkep maskesini oluştur
       function renderCropAndInkPreview() {
         if (!state.refImage) return;
         const w = cropCanvas.width;
         const h = cropCanvas.height;
-        const isCircle = state.shape === 'circle';
 
         cropCtx.clearRect(0, 0, w, h);
         cropCtx.fillStyle = '#ffffff';
         cropCtx.fillRect(0, 0, w, h);
 
         cropCtx.save();
-        if (isCircle) {
-          cropCtx.beginPath();
-          cropCtx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
-          cropCtx.clip();
-        }
+        cropCtx.beginPath();
+        cropCtx.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2);
+        cropCtx.clip();
+
         const drawW = state.refImage.width * state.refTransform.scale;
         const drawH = state.refImage.height * state.refTransform.scale;
         const drawX = (w - drawW) / 2 + state.refTransform.x;
@@ -897,9 +886,7 @@
         cropCtx.drawImage(state.refImage, drawX, drawY, drawW, drawH);
         cropCtx.restore();
 
-        // Mürekkep maskesi çıkarma
-        const imgData = cropCtx.getImageData(0, 0, w, h);
-        const data = imgData.data;
+        const imgData = cropCtx.getImageData(0, 0, w, h).data;
         const outData = inkPreviewCtx.createImageData(w, h);
         const out = outData.data;
         const thresh = state.inkThreshold;
@@ -910,13 +897,10 @@
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {
             const idx = (y * w + x) * 4;
-            let inside = true;
-            if (isCircle) {
-              const dx = x - cx;
-              const dy = y - cy;
-              if (dx * dx + dy * dy > rSq) inside = false;
-            }
-            const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+            const dx = x - cx;
+            const dy = y - cy;
+            const inside = (dx * dx + dy * dy) <= rSq;
+            const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
             const isInk = inside && lum < thresh;
 
             const v = isInk ? 15 : 255;
@@ -934,7 +918,6 @@
           showToast('Lütfen önce evrak fotoğrafı yükleyin.', 'error');
           return;
         }
-        // Referans mürekkep maskesini çıkar ve normalize et
         const w = inkPreviewCanvas.width;
         const h = inkPreviewCanvas.height;
         const imgData = inkPreviewCtx.getImageData(0, 0, w, h).data;
@@ -948,12 +931,15 @@
         }
 
         if (inkCount < 25) {
-          showToast('İmza algılanamadı! Lütfen eşik (threshold) ayarını artırın veya imzayı çerçeveye oturtun.', 'error');
+          showToast('İmza algılanamadı! Lütfen eşik (threshold) ayarını artırın veya imzayı daireye oturtun.', 'error');
           return;
         }
 
-        const refCropped = extractCroppedInk(binary, w, h);
-        state.refModel = buildReferenceModel(refCropped, GRID_SIZE);
+        // Referans imzayı 64x64 ızgaraya (44x44 iç alan) normalize et ve dolgulu Gaussian alanını oluştur
+        const norm = normalizeBinaryToGrid(binary, w, h);
+        state.refGrid = norm.grid;
+        state.refCount = norm.count;
+        state.refBlur = buildPaddedRefBlur(norm.grid);
         state.refCleanDataUrl = inkPreviewCanvas.toDataURL('image/png');
         state.rawSignatures = [];
         state.signatures = [];
@@ -963,26 +949,19 @@
       });
 
       /* =====================================================================
-         7. ADIM 3: ARDIŞIK DOKUNMATİK İMZA ALMA
+         7. ADIM 3: ARDIŞIK DAİRESEL DOKUNMATİK İMZA ALMA
       ===================================================================== */
       const sigCanvas = document.getElementById('sig-canvas');
       const sigCtx = sigCanvas.getContext('2d', { willReadFrequently: true });
-      const sigPadWrapper = document.getElementById('sig-pad-wrapper');
       const sigPlaceholder = document.getElementById('sig-placeholder');
 
       let isDrawing = false;
       let lastPt = null;
 
       function initSignatureStep() {
-        const isCircle = state.shape === 'circle';
-        const maxW = Math.min(window.innerWidth - 64, 420);
-        const w = isCircle ? Math.min(maxW, 280) : maxW;
-        const h = isCircle ? w : Math.round(w * 0.62);
-
-        sigCanvas.width = w;
-        sigCanvas.height = h;
-        sigPadWrapper.className = `relative bg-slate-50 border-2 border-dashed border-blue-700 shadow-inner overflow-hidden flex items-center justify-center ${isCircle ? 'rounded-full' : 'rounded-2xl'}`;
-
+        const size = Math.min(window.innerWidth - 64, 290);
+        sigCanvas.width = size;
+        sigCanvas.height = size;
         clearSignatureCanvas();
         updateSigProgressUI();
       }
@@ -999,7 +978,7 @@
         document.getElementById('sig-progress-badge').textContent = `İmza ${current} / ${total}`;
         document.getElementById('sig-progress-bar').style.width = `${(current / total) * 100}%`;
         document.getElementById('btn-next-sig-text').textContent =
-          current === total ? 'Tamamla ve Karşılaştır' : 'Kaydet ve Sonrakine Geç';
+          current === total ? 'Analizi Başlat' : 'Sonraki İmza';
       }
 
       function getCanvasPoint(e) {
@@ -1020,7 +999,7 @@
 
         sigCtx.fillStyle = '#0f172a';
         sigCtx.beginPath();
-        sigCtx.arc(lastPt.x, lastPt.y, 2, 0, Math.PI * 2);
+        sigCtx.arc(lastPt.x, lastPt.y, 1.9, 0, Math.PI * 2);
         sigCtx.fill();
       });
 
@@ -1029,7 +1008,7 @@
         e.preventDefault();
         const pt = getCanvasPoint(e);
         sigCtx.strokeStyle = '#0f172a';
-        sigCtx.lineWidth = 3.8;
+        sigCtx.lineWidth = 3.6;
         sigCtx.lineCap = 'round';
         sigCtx.lineJoin = 'round';
         sigCtx.beginPath();
@@ -1046,20 +1025,30 @@
 
       document.getElementById('btn-next-sig').addEventListener('click', () => {
         if (!state.hasDrawnCurrent) {
-          showToast('Lütfen devam etmeden önce imzanızı atınız.', 'error');
+          showToast('Lütfen devam etmeden önce daire içine imzanızı atınız.', 'error');
           return;
         }
 
-        // Mevcut imzayı ikili maskeye çevir
         const w = sigCanvas.width;
         const h = sigCanvas.height;
         const imgData = sigCtx.getImageData(0, 0, w, h).data;
         const binary = new Uint8Array(w * h);
+        const cx = w / 2;
+        const cy = h / 2;
+        const rSq = (w / 2) * (w / 2);
         let inkCount = 0;
-        for (let i = 0; i < w * h; i++) {
-          if (imgData[i * 4 + 3] > 40) {
-            binary[i] = 1;
-            inkCount++;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const dx = x - cx;
+            const dy = y - cy;
+            if (dx * dx + dy * dy <= rSq) {
+              const i = y * w + x;
+              if (imgData[i * 4 + 3] > 40) {
+                binary[i] = 1;
+                inkCount++;
+              }
+            }
           }
         }
 
@@ -1068,7 +1057,6 @@
           return;
         }
 
-        // Beyaz arka planlı önizleme görseli oluştur
         const previewC = document.createElement('canvas');
         previewC.width = w;
         previewC.height = h;
@@ -1077,12 +1065,14 @@
         pCtx.fillRect(0, 0, w, h);
         pCtx.drawImage(sigCanvas, 0, 0);
 
-        const cropped = extractCroppedInk(binary, w, h);
+        const norm = normalizeBinaryToGrid(binary, w, h);
 
         state.rawSignatures.push({
           index: state.currentSigIndex + 1,
           dataUrl: previewC.toDataURL('image/png'),
-          cropped,
+          grid: norm.grid,
+          ptsX: norm.ptsX,
+          ptsY: norm.ptsY,
         });
 
         state.currentSigIndex++;
@@ -1092,19 +1082,20 @@
           updateSigProgressUI();
         } else {
           goToStep(4);
-          runMultiScaleComparisonAsync();
+          startWebWorkerAnalysis();
         }
       });
 
       /* =====================================================================
-         8. ÇOK ÖLÇEKLİ (%80–%120) VE X-Y GEZDİRMELİ KARŞILAŞTIRMA ALGORİTMASI
+         8. NORMALİZASYON VE DOLGULU GAUSSIAN TOLERANS ALANI (64x64 -> 112x112)
       ===================================================================== */
 
       /**
-       * İkili mürekkep maskesini sınırlayıcı kutusuna (bounding box) göre kırpar
-       * ve geçici bir tuval (canvas) + en-boy oranı olarak döndürür.
+       * İkili mürekkep maskesini sınırlayıcı kutusundan kırpar, en-boy oranını
+       * koruyarak 64x64 ızgaranın merkezindeki 44x44 alana yerleştirir.
+       * Ayrıca (32,32) merkezine göre aktif piksel koordinatlarını çıkarır.
        */
-      function extractCroppedInk(binary, w, h) {
+      function normalizeBinaryToGrid(binary, w, h) {
         let minX = w, maxX = 0, minY = h, maxY = 0;
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {
@@ -1119,7 +1110,6 @@
 
         const bw = Math.max(1, maxX - minX + 1);
         const bh = Math.max(1, maxY - minY + 1);
-        const aspect = bw / bh;
 
         const srcC = document.createElement('canvas');
         srcC.width = bw;
@@ -1138,360 +1128,384 @@
         }
         sCtx.putImageData(sImg, 0, 0);
 
-        return { canvas: srcC, bw, bh, aspect };
-      }
-
-      /**
-       * Kırpılmış imzayı verilen ölçek faktörüyle (örn. 0.80 - 1.20)
-       * 64x64 ızgaranın merkezine en-boy oranını koruyarak çizer.
-       */
-      function renderScaledGrid(cropped, gridSize, scaleFactor = 1.0) {
         const dstC = document.createElement('canvas');
-        dstC.width = gridSize;
-        dstC.height = gridSize;
+        dstC.width = GRID_SIZE;
+        dstC.height = GRID_SIZE;
         const dCtx = dstC.getContext('2d');
+        const scale = Math.min(INNER_FIT / bw, INNER_FIT / bh);
+        const dw = bw * scale;
+        const dh = bh * scale;
+        const ox = (GRID_SIZE - dw) / 2;
+        const oy = (GRID_SIZE - dh) / 2;
+        dCtx.drawImage(srcC, ox, oy, dw, dh);
 
-        // Gezdirme ve büyütme için kenarlarda pay bırak (baz alan: 44x44)
-        const baseAvail = gridSize - 20;
-        const baseScale = Math.min(baseAvail / cropped.bw, baseAvail / cropped.bh);
-        const finalScale = baseScale * scaleFactor;
-
-        const dw = cropped.bw * finalScale;
-        const dh = cropped.bh * finalScale;
-        const dx = (gridSize - dw) / 2;
-        const dy = (gridSize - dh) / 2;
-
-        dCtx.drawImage(cropped.canvas, dx, dy, dw, dh);
-        const dData = dCtx.getImageData(0, 0, gridSize, gridSize).data;
-        const grid = new Float32Array(gridSize * gridSize);
-        for (let i = 0; i < grid.length; i++) {
-          grid[i] = dData[i * 4 + 3] > 28 ? 1.0 : 0.0;
-        }
-        return grid;
-      }
-
-      /**
-       * Küçük el titremelerine ve çizgi kalınlığı farklarına tolerans için
-       * ayrılabilir 2B Gaussian bulanıklaştırma uygular (5x5 çekirdek).
-       */
-      function blurGrid(grid, size) {
-        const kernel = [0.10, 0.22, 0.36, 0.22, 0.10];
-        const radius = 2;
-        const temp = new Float32Array(size * size);
-        const out = new Float32Array(size * size);
-
-        // Yatay geçiş
-        for (let y = 0; y < size; y++) {
-          const rowOff = y * size;
-          for (let x = 0; x < size; x++) {
-            let sum = 0;
-            for (let k = -radius; k <= radius; k++) {
-              const nx = x + k;
-              if (nx >= 0 && nx < size) {
-                sum += grid[rowOff + nx] * kernel[k + radius];
-              }
-            }
-            temp[rowOff + x] = sum;
-          }
-        }
-
-        // Dikey geçiş
-        for (let y = 0; y < size; y++) {
-          const rowOff = y * size;
-          for (let x = 0; x < size; x++) {
-            let sum = 0;
-            for (let k = -radius; k <= radius; k++) {
-              const ny = y + k;
-              if (ny >= 0 && ny < size) {
-                sum += temp[ny * size + x] * kernel[k + radius];
-              }
-            }
-            out[rowOff + x] = sum;
-          }
-        }
-
-        return out;
-      }
-
-      /**
-       * Referans evrak imzası için önceden hesaplanmış 64x64 model oluşturur.
-       */
-      function buildReferenceModel(cropped, gridSize) {
-        const grid = renderScaledGrid(cropped, gridSize, 1.0);
-        const blur = blurGrid(grid, gridSize);
-        let normSq = 0;
-        let sum = 0;
-        for (let i = 0; i < blur.length; i++) {
-          const v = blur[i];
-          normSq += v * v;
-          sum += v;
-        }
-        return { grid, blur, normSq, sum, aspect: cropped.aspect };
-      }
-
-      /**
-       * Bulanıklaştırılmış ızgaradan yalnızca sıfırdan büyük aktif piksellerin
-       * listesini çıkararak gezdirme (kaydırma) döngüsünü çok hızlandırır.
-       */
-      function extractActivePixels(blur, size) {
+        const dData = dCtx.getImageData(0, 0, GRID_SIZE, GRID_SIZE).data;
+        const grid = new Uint8Array(GRID_SIZE * GRID_SIZE);
         const xs = [];
         const ys = [];
-        const vals = [];
-        let normSq = 0;
-        let sum = 0;
+        const half = GRID_SIZE / 2;
 
-        for (let y = 0; y < size; y++) {
-          const rowOff = y * size;
-          for (let x = 0; x < size; x++) {
-            const v = blur[rowOff + x];
-            if (v > 0.02) {
-              xs.push(x);
-              ys.push(y);
-              vals.push(v);
-              normSq += v * v;
-              sum += v;
-            }
-          }
-        }
-        return {
-          xs: new Int16Array(xs),
-          ys: new Int16Array(ys),
-          vals: new Float32Array(vals),
-          count: vals.length,
-          normSq,
-          sum,
-        };
-      }
-
-      /**
-       * Aktif piksel listesini referans üzerinde (dx, dy) kadar kaydırarak
-       * sürekli Kosinüs + Yumuşak Dice benzerlik skorunu [0..1] aralığında hesaplar.
-       */
-      function evaluateShiftScore(refModel, active, dx, dy, size) {
-        if (active.count === 0 || refModel.normSq === 0) return 0;
-
-        const refBlur = refModel.blur;
-        const xs = active.xs;
-        const ys = active.ys;
-        const vals = active.vals;
-        const len = active.count;
-
-        let dot = 0;
-        let minSum = 0;
-
-        for (let i = 0; i < len; i++) {
-          const rx = xs[i] + dx;
-          const ry = ys[i] + dy;
-          if (rx >= 0 && rx < size && ry >= 0 && ry < size) {
-            const rv = refBlur[ry * size + rx];
-            if (rv > 0) {
-              const sv = vals[i];
-              dot += rv * sv;
-              minSum += rv < sv ? rv : sv;
-            }
-          }
-        }
-
-        const cosine = dot / (Math.sqrt(refModel.normSq * active.normSq) + 1e-9);
-        const softDice = (2 * minSum) / (refModel.sum + active.sum + 1e-9);
-        return 0.55 * cosine + 0.45 * softDice;
-      }
-
-      /**
-       * Tek bir dokunmatik imza için %80-%120 arası 9 farklı ölçekte ve her ölçekte
-       * X-Y ekseninde (-16px..+16px) kaba + hassas gezdirme yaparak MAKSİMUM örtüşmeyi bulur.
-       */
-      function findBestMatchForSignature(refModel, sigCropped) {
-        let bestRawScore = -1;
-        let bestScale = 1.0;
-        let bestDx = 0;
-        let bestDy = 0;
-        let bestGrid = null;
-
-        for (let sIdx = 0; sIdx < SCALES.length; sIdx++) {
-          const scale = SCALES[sIdx];
-          const sigGrid = renderScaledGrid(sigCropped, GRID_SIZE, scale);
-          const sigBlur = blurGrid(sigGrid, GRID_SIZE);
-          const active = extractActivePixels(sigBlur, GRID_SIZE);
-
-          // 1. Aşama: 2px adımlı kaba tarama (-16..+16)
-          let coarseBest = -1;
-          let coarseDx = 0;
-          let coarseDy = 0;
-
-          for (let dy = -MAX_SHIFT; dy <= MAX_SHIFT; dy += 2) {
-            for (let dx = -MAX_SHIFT; dx <= MAX_SHIFT; dx += 2) {
-              const sc = evaluateShiftScore(refModel, active, dx, dy, GRID_SIZE);
-              if (sc > coarseBest) {
-                coarseBest = sc;
-                coarseDx = dx;
-                coarseDy = dy;
-              }
-            }
-          }
-
-          // 2. Aşama: En iyi kaba adayın çevresinde 1px adımlı hassas tarama
-          let fineBest = coarseBest;
-          let fineDx = coarseDx;
-          let fineDy = coarseDy;
-
-          const minDx = Math.max(-MAX_SHIFT, coarseDx - 2);
-          const maxDx = Math.min(MAX_SHIFT, coarseDx + 2);
-          const minDy = Math.max(-MAX_SHIFT, coarseDy - 2);
-          const maxDy = Math.min(MAX_SHIFT, coarseDy + 2);
-
-          for (let dy = minDy; dy <= maxDy; dy++) {
-            for (let dx = minDx; dx <= maxDx; dx++) {
-              const sc = evaluateShiftScore(refModel, active, dx, dy, GRID_SIZE);
-              if (sc > fineBest) {
-                fineBest = sc;
-                fineDx = dx;
-                fineDy = dy;
-              }
-            }
-          }
-
-          if (fineBest > bestRawScore) {
-            bestRawScore = fineBest;
-            bestScale = scale;
-            bestDx = fineDx;
-            bestDy = fineDy;
-            bestGrid = sigGrid;
-          }
-        }
-
-        // Hafif en-boy oranı uyumu katsayısı ile nihai yüzde skoru
-        const aspectSim = Math.min(refModel.aspect, sigCropped.aspect) / Math.max(refModel.aspect, sigCropped.aspect);
-        const finalScore = Math.min(100, Math.max(0, Math.round(bestRawScore * (0.90 + 0.10 * aspectSim) * 100)));
-
-        return {
-          score: finalScore,
-          bestScale,
-          bestDx,
-          bestDy,
-          bestGrid,
-        };
-      }
-
-      /**
-       * Referans (mavi) ve dokunmatik imzayı (yeşil/kırmızı) TAM EN İYİ ÖLÇEK
-       * ve (bestDx, bestDy) KAYDIRMA KONUMUNDA üst üste bindirerek görsel üretir.
-       */
-      function createAlignedOverlayImage(refGrid, sigGrid, dx, dy, passed) {
-        const c = document.createElement('canvas');
-        c.width = GRID_SIZE;
-        c.height = GRID_SIZE;
-        const ctx = c.getContext('2d');
-        const img = ctx.createImageData(GRID_SIZE, GRID_SIZE);
-        const d = img.data;
-
-        // Kaydırılmış dokunmatik imza maskesini oluştur
-        const shiftedSig = new Uint8Array(GRID_SIZE * GRID_SIZE);
         for (let y = 0; y < GRID_SIZE; y++) {
           for (let x = 0; x < GRID_SIZE; x++) {
-            if (sigGrid[y * GRID_SIZE + x] > 0.5) {
-              const nx = x + dx;
-              const ny = y + dy;
-              if (nx >= 0 && nx < GRID_SIZE && ny >= 0 && ny < GRID_SIZE) {
-                shiftedSig[ny * GRID_SIZE + nx] = 1;
+            const i = y * GRID_SIZE + x;
+            if (dData[i * 4 + 3] > 28) {
+              grid[i] = 1;
+              xs.push(x - half);
+              ys.push(y - half);
+            }
+          }
+        }
+
+        return {
+          grid,
+          count: xs.length,
+          ptsX: new Float32Array(xs),
+          ptsY: new Float32Array(ys),
+        };
+      }
+
+      /**
+       * Referans 64x64 ızgarası için her yönden PAD=24 dolgulu (STRIDE=112)
+       * Gaussian tolerans alanı (sigma=1.6px) üretir. Tam referans pikselleri 1.0 değerindedir.
+       */
+      function buildPaddedRefBlur(refGrid) {
+        const refBlur = new Float32Array(STRIDE * STRIDE);
+        const sigma = 1.6;
+        const twoSigmaSq = 2 * sigma * sigma;
+        const radius = 5;
+
+        // Önceden hesaplanmış Gaussian çekirdek değerleri
+        const weights = new Float32Array((2 * radius + 1) * (2 * radius + 1));
+        for (let dy = -radius; dy <= radius; dy++) {
+          for (let dx = -radius; dx <= radius; dx++) {
+            weights[(dy + radius) * (2 * radius + 1) + (dx + radius)] =
+              Math.exp(-(dx * dx + dy * dy) / twoSigmaSq);
+          }
+        }
+
+        for (let y = 0; y < GRID_SIZE; y++) {
+          for (let x = 0; x < GRID_SIZE; x++) {
+            if (refGrid[y * GRID_SIZE + x] === 1) {
+              const py = y + PAD;
+              const px = x + PAD;
+              for (let dy = -radius; dy <= radius; dy++) {
+                const rowOff = (py + dy) * STRIDE;
+                const wRow = (dy + radius) * (2 * radius + 1);
+                for (let dx = -radius; dx <= radius; dx++) {
+                  const wVal = weights[wRow + (dx + radius)];
+                  const idx = rowOff + (px + dx);
+                  if (wVal > refBlur[idx]) {
+                    refBlur[idx] = wVal;
+                  }
+                }
               }
             }
           }
         }
-
-        for (let i = 0; i < refGrid.length; i++) {
-          const r = refGrid[i] > 0.5;
-          const s = shiftedSig[i] === 1;
-          const idx = i * 4;
-
-          if (r && s) {
-            // Tam örtüşen pikseller: Koyu lacivert
-            d[idx] = 15; d[idx + 1] = 23; d[idx + 2] = 42; d[idx + 3] = 255;
-          } else if (r) {
-            // Sadece referans evrak imzası: Mavi
-            d[idx] = 37; d[idx + 1] = 99; d[idx + 2] = 235; d[idx + 3] = 200;
-          } else if (s) {
-            // Sadece dokunmatik imza: Eşiği geçtiyse Yeşil, altında kaldıysa Kırmızı
-            if (passed) {
-              d[idx] = 16; d[idx + 1] = 185; d[idx + 2] = 129; d[idx + 3] = 210;
-            } else {
-              d[idx] = 239; d[idx + 1] = 68; d[idx + 2] = 68; d[idx + 3] = 210;
-            }
-          } else {
-            // Arka plan: Beyaz
-            d[idx] = 255; d[idx + 1] = 255; d[idx + 2] = 255; d[idx + 3] = 255;
-          }
-        }
-        ctx.putImageData(img, 0, 0);
-        return c.toDataURL('image/png');
-      }
-
-      /**
-       * UI donmadan her bir dokunmatik imzayı sırayla asenkron olarak analiz eder
-       * ve ilerleme çubuğunu günceller.
-       */
-      async function runMultiScaleComparisonAsync() {
-        const progressPanel = document.getElementById('analysis-progress-panel');
-        const resultsContent = document.getElementById('results-content');
-        const statusText = document.getElementById('analysis-status-text');
-        const progressBar = document.getElementById('analysis-progress-bar');
-        const percentText = document.getElementById('analysis-percent-text');
-
-        resultsContent.classList.add('hidden');
-        progressPanel.classList.remove('hidden');
-        progressBar.style.width = '5%';
-        percentText.textContent = '%5';
-
-        state.signatures = [];
-        const total = state.rawSignatures.length;
-
-        for (let i = 0; i < total; i++) {
-          const raw = state.rawSignatures[i];
-          statusText.textContent = `İmza ${i + 1} / ${total} analiz ediliyor — %80–%120 ölçekleme ve X-Y gezdirme...`;
-
-          // Tarayıcıya arayüzü boyaması için nefes aldır
-          await new Promise((resolve) => setTimeout(resolve, 35));
-
-          const match = findBestMatchForSignature(state.refModel, raw.cropped);
-          const passed = match.score >= state.threshold;
-          const overlayDataUrl = createAlignedOverlayImage(
-            state.refModel.grid,
-            match.bestGrid,
-            match.bestDx,
-            match.bestDy,
-            passed
-          );
-
-          state.signatures.push({
-            index: raw.index,
-            dataUrl: raw.dataUrl,
-            score: match.score,
-            passed,
-            bestScale: match.bestScale,
-            bestDx: match.bestDx,
-            bestDy: match.bestDy,
-            overlayDataUrl,
-          });
-
-          const pct = Math.round(((i + 1) / total) * 100);
-          progressBar.style.width = `${pct}%`;
-          percentText.textContent = `%${pct}`;
-        }
-
-        await new Promise((resolve) => setTimeout(resolve, 180));
-        progressPanel.classList.add('hidden');
-        resultsContent.classList.remove('hidden');
-        renderResults();
+        return refBlur;
       }
 
       /* =====================================================================
-         9. ADIM 4: SONUÇ EKRANINI OLUŞTURMA
+         9. SATIR İÇİ WEB WORKER (41 ÖLÇEK × 61 AÇI × 625 KAYDIRMA)
+      ===================================================================== */
+      function createExhaustiveWorker() {
+        const workerCode = `
+          self.onmessage = function(e) {
+            const { refBlur, refCount, signatures, gridSize, pad, stride, maxShift } = e.data;
+            const half = gridSize >> 1;
+            const totalSigs = signatures.length;
+            const totalScales = 41; // 80..120
+            const totalAngles = 61; // -30..+30
+            const totalPoses = totalScales * totalAngles; // 2501
+
+            // O(1) tekrar engelleyici (GC baskısı sıfır)
+            const seenStamp = new Uint16Array(stride * stride);
+            let stamp = 0;
+            const baseIdx = new Int32Array(gridSize * gridSize);
+
+            // Önceden hesaplanmış sin/cos tabloları (-30..+30 derece)
+            const cosTable = new Float32Array(totalAngles);
+            const sinTable = new Float32Array(totalAngles);
+            for (let a = 0; a < totalAngles; a++) {
+              const rad = (a - 30) * Math.PI / 180;
+              cosTable[a] = Math.cos(rad);
+              sinTable[a] = Math.sin(rad);
+            }
+
+            // 625 kaydırma ofsetini önceden hesapla
+            const shiftCount = (maxShift * 2 + 1) * (maxShift * 2 + 1);
+            const shiftOffsets = new Int32Array(shiftCount);
+            const shiftDx = new Int8Array(shiftCount);
+            const shiftDy = new Int8Array(shiftCount);
+            let sPtr = 0;
+            for (let dy = -maxShift; dy <= maxShift; dy++) {
+              for (let dx = -maxShift; dx <= maxShift; dx++) {
+                shiftOffsets[sPtr] = dy * stride + dx;
+                shiftDx[sPtr] = dx;
+                shiftDy[sPtr] = dy;
+                sPtr++;
+              }
+            }
+
+            const results = [];
+
+            for (let sIdx = 0; sIdx < totalSigs; sIdx++) {
+              const sig = signatures[sIdx];
+              const ptsX = sig.ptsX;
+              const ptsY = sig.ptsY;
+              const ptLen = ptsX.length;
+
+              let bestScore = -1;
+              let bestScalePct = 100;
+              let bestAngleDeg = 0;
+              let bestDx = 0;
+              let bestDy = 0;
+
+              let testedPoses = 0;
+
+              for (let scalePct = 80; scalePct <= 120; scalePct++) {
+                const sc = scalePct * 0.01;
+
+                for (let aIdx = 0; aIdx < totalAngles; aIdx++) {
+                  const angleDeg = aIdx - 30;
+                  const c = cosTable[aIdx] * sc;
+                  const s = sinTable[aIdx] * sc;
+
+                  stamp++;
+                  if (stamp === 65535) {
+                    seenStamp.fill(0);
+                    stamp = 1;
+                  }
+
+                  let M = 0;
+                  for (let p = 0; p < ptLen; p++) {
+                    const x = ptsX[p];
+                    const y = ptsY[p];
+                    const gx = Math.round(x * c - y * s) + half;
+                    const gy = Math.round(x * s + y * c) + half;
+                    // Dolgulu sınır kontrolü (kaydırma sonrası 0..stride-1 içinde kalır)
+                    if (gx >= -10 && gx < gridSize + 10 && gy >= -10 && gy < gridSize + 10) {
+                      const idx = (gy + pad) * stride + (gx + pad);
+                      if (seenStamp[idx] !== stamp) {
+                        seenStamp[idx] = stamp;
+                        baseIdx[M++] = idx;
+                      }
+                    }
+                  }
+
+                  if (M > 0) {
+                    let localBestDot = -1;
+                    let localBestShift = 0;
+
+                    for (let sh = 0; sh < shiftCount; sh++) {
+                      const off = shiftOffsets[sh];
+                      let dot = 0;
+                      for (let i = 0; i < M; i++) {
+                        dot += refBlur[baseIdx[i] + off];
+                      }
+                      if (dot > localBestDot) {
+                        localBestDot = dot;
+                        localBestShift = sh;
+                      }
+                    }
+
+                    const score = Math.min(1, (2 * localBestDot) / (M + refCount));
+                    if (score > bestScore) {
+                      bestScore = score;
+                      bestScalePct = scalePct;
+                      bestAngleDeg = angleDeg;
+                      bestDx = shiftDx[localBestShift];
+                      bestDy = shiftDy[localBestShift];
+                    }
+                  }
+
+                  testedPoses++;
+                }
+
+                // Her ölçek adımında (61 açı sonrası) ana iş parçacığına ilerleme bildir
+                self.postMessage({
+                  type: 'progress',
+                  sigIndex: sIdx,
+                  totalSigs,
+                  scalePct,
+                  testedPoses,
+                  totalPoses,
+                });
+              }
+
+              results.push({
+                index: sig.index,
+                score: Math.round(Math.max(0, bestScore) * 100),
+                bestScalePct,
+                bestAngleDeg,
+                bestDx,
+                bestDy,
+              });
+            }
+
+            self.postMessage({ type: 'done', results });
+          };
+        `;
+
+        const blob = new Blob([workerCode], { type: 'application/javascript' });
+        return new Worker(URL.createObjectURL(blob));
+      }
+
+      function startWebWorkerAnalysis() {
+        terminateWorker();
+
+        const progressPanel = document.getElementById('analysis-progress-panel');
+        const resultsContent = document.getElementById('results-content');
+        const titleText = document.getElementById('analysis-title-text');
+        const progressBar = document.getElementById('analysis-progress-bar');
+        const percentText = document.getElementById('analysis-percent-text');
+        const telScale = document.getElementById('tel-scale');
+        const telPoses = document.getElementById('tel-poses');
+        const telShifts = document.getElementById('tel-shifts');
+        const telElapsed = document.getElementById('tel-elapsed');
+
+        resultsContent.classList.add('hidden');
+        progressPanel.classList.remove('hidden');
+
+        const totalSigs = state.rawSignatures.length;
+        titleText.textContent = `İmza 1 / ${totalSigs} analiz ediliyor...`;
+        progressBar.style.width = '0%';
+        percentText.textContent = '%0';
+        telScale.textContent = '%80';
+        telPoses.textContent = `0 / ${TOTAL_POSES.toLocaleString('tr-TR')}`;
+        telShifts.textContent = SHIFTS_PER_SIG.toLocaleString('tr-TR');
+        telElapsed.textContent = '0.0 sn';
+
+        const startTime = performance.now();
+        state.elapsedTimer = setInterval(() => {
+          const sec = (performance.now() - startTime) / 1000;
+          telElapsed.textContent = sec.toFixed(1) + ' sn';
+        }, 100);
+
+        const worker = createExhaustiveWorker();
+        state.activeWorker = worker;
+
+        worker.onmessage = (e) => {
+          const msg = e.data;
+          if (msg.type === 'progress') {
+            titleText.textContent = `İmza ${msg.sigIndex + 1} / ${msg.totalSigs} analiz ediliyor...`;
+            const overallPct = Math.round(((msg.sigIndex * msg.totalPoses + msg.testedPoses) / (msg.totalSigs * msg.totalPoses)) * 100);
+            progressBar.style.width = `${overallPct}%`;
+            percentText.textContent = `%${overallPct}`;
+            telScale.textContent = `%${msg.scalePct}`;
+            telPoses.textContent = `${msg.testedPoses.toLocaleString('tr-TR')} / ${msg.totalPoses.toLocaleString('tr-TR')}`;
+          } else if (msg.type === 'done') {
+            terminateWorker();
+
+            state.signatures = msg.results.map((res, idx) => {
+              const raw = state.rawSignatures[idx];
+              const passed = res.score >= state.threshold;
+              const overlayDataUrl = createAlignedCircularOverlay(
+                state.refGrid,
+                raw.ptsX,
+                raw.ptsY,
+                res.bestScalePct,
+                res.bestAngleDeg,
+                res.bestDx,
+                res.bestDy,
+                passed
+              );
+              return {
+                ...res,
+                dataUrl: raw.dataUrl,
+                passed,
+                overlayDataUrl,
+              };
+            });
+
+            progressPanel.classList.add('hidden');
+            resultsContent.classList.remove('hidden');
+            renderResults();
+          }
+        };
+
+        worker.onerror = (err) => {
+          terminateWorker();
+          showToast('Analiz sırasında bir hata oluştu: ' + err.message, 'error');
+        };
+
+        worker.postMessage({
+          refBlur: state.refBlur,
+          refCount: state.refCount,
+          signatures: state.rawSignatures.map((s) => ({
+            index: s.index,
+            ptsX: s.ptsX,
+            ptsY: s.ptsY,
+          })),
+          gridSize: GRID_SIZE,
+          pad: PAD,
+          stride: STRIDE,
+          maxShift: MAX_SHIFT,
+        });
+      }
+
+      /* =====================================================================
+         10. EN İYİ POZ (ÖLÇEK, AÇI, DX, DY) İLE DAİRESEL OVERLAY GÖRSELİ
+      ===================================================================== */
+      function createAlignedCircularOverlay(refGrid, ptsX, ptsY, scalePct, angleDeg, dx, dy, passed) {
+        const outSize = 192; // 64x64'ün 3x temiz büyütmesi
+        const c = document.createElement('canvas');
+        c.width = outSize;
+        c.height = outSize;
+        const ctx = c.getContext('2d');
+
+        // Beyaz dairesel arka plan
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outSize, outSize);
+
+        const cell = outSize / GRID_SIZE; // 3px
+        const half = GRID_SIZE / 2;
+
+        // Dönüştürülmüş dokunmatik imza maskesini 64x64 üzerinde oluştur
+        const alignedSig = new Uint8Array(GRID_SIZE * GRID_SIZE);
+        const sc = scalePct * 0.01;
+        const rad = angleDeg * Math.PI / 180;
+        const cos = Math.cos(rad) * sc;
+        const sin = Math.sin(rad) * sc;
+
+        for (let i = 0; i < ptsX.length; i++) {
+          const x = ptsX[i];
+          const y = ptsY[i];
+          const gx = Math.round(x * cos - y * sin) + half + dx;
+          const gy = Math.round(x * sin + y * cos) + half + dy;
+          if (gx >= 0 && gx < GRID_SIZE && gy >= 0 && gy < GRID_SIZE) {
+            alignedSig[gy * GRID_SIZE + gx] = 1;
+          }
+        }
+
+        for (let y = 0; y < GRID_SIZE; y++) {
+          for (let x = 0; x < GRID_SIZE; x++) {
+            const idx = y * GRID_SIZE + x;
+            const r = refGrid[idx] === 1;
+            const s = alignedSig[idx] === 1;
+            if (!r && !s) continue;
+
+            if (r && s) {
+              ctx.fillStyle = '#0f172a'; // Tam örtüşme
+            } else if (r) {
+              ctx.fillStyle = '#2563eb'; // Referans (Mavi)
+            } else {
+              ctx.fillStyle = passed ? '#10b981' : '#ef4444'; // Dokunmatik (Yeşil / Kırmızı)
+            }
+            ctx.fillRect(x * cell, y * cell, cell, cell);
+          }
+        }
+
+        return c.toDataURL('image/png');
+      }
+
+      /* =====================================================================
+         11. ADIM 4: SONUÇ EKRANINI OLUŞTURMA
       ===================================================================== */
       function renderResults() {
         const passedList = state.signatures.filter((s) => s.passed);
         const isVerified = passedList.length >= 1;
 
-        // Tüm dokunmatik imzalar arasından genel MAKSİMUM skoru ve indeksini bul
         let bestSig = state.signatures[0];
         for (let i = 1; i < state.signatures.length; i++) {
           if (state.signatures[i].score > bestSig.score) {
@@ -1518,56 +1532,65 @@
           subEl.textContent = `Hiçbir dokunmatik imza belirlenen %${state.threshold} eşiğine ulaşamadı (En yüksek: İmza #${bestSig.index} — %${bestSig.score}).`;
         }
 
+        const bestAngleStr = bestSig.bestAngleDeg > 0 ? `+${bestSig.bestAngleDeg}°` : `${bestSig.bestAngleDeg}°`;
+        const bestDxStr = bestSig.bestDx >= 0 ? `+${bestSig.bestDx}` : `${bestSig.bestDx}`;
+        const bestDyStr = bestSig.bestDy >= 0 ? `+${bestSig.bestDy}` : `${bestSig.bestDy}`;
+
         document.getElementById('stat-max-score').textContent = '%' + bestSig.score;
         document.getElementById('stat-best-index').textContent = `İmza #${bestSig.index} ile yakalandı`;
-        document.getElementById('stat-threshold').textContent = '%' + state.threshold;
+        document.getElementById('stat-best-pose').textContent = `Ölçek %${bestSig.bestScalePct} • Açı ${bestAngleStr}`;
+        document.getElementById('stat-best-shift').textContent = `Kaydırma: X ${bestDxStr} px, Y ${bestDyStr} px`;
         document.getElementById('stat-passed-count').textContent = `${passedList.length} / ${state.signatures.length}`;
+        document.getElementById('stat-threshold').textContent = `Eşik: %${state.threshold}`;
         document.getElementById('report-ref-img').src = state.refCleanDataUrl;
 
         const listEl = document.getElementById('report-list');
         listEl.innerHTML = '';
 
         state.signatures.forEach((sig) => {
-          const card = document.createElement('div');
           const isBestOverall = sig.index === bestSig.index;
-          card.className = `rounded-xl p-3.5 border ${sig.passed ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/60'} ${isBestOverall ? 'ring-2 ring-blue-500/40' : ''} space-y-2.5`;
-
-          const scalePct = Math.round(sig.bestScale * 100);
+          const angleStr = sig.bestAngleDeg > 0 ? `+${sig.bestAngleDeg}°` : `${sig.bestAngleDeg}°`;
           const dxStr = sig.bestDx >= 0 ? `+${sig.bestDx}` : `${sig.bestDx}`;
           const dyStr = sig.bestDy >= 0 ? `+${sig.bestDy}` : `${sig.bestDy}`;
+
+          const card = document.createElement('div');
+          card.className = `rounded-2xl p-4 border ${sig.passed ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/60'} ${isBestOverall ? 'ring-2 ring-blue-500/40' : ''} space-y-3`;
 
           card.innerHTML = `
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <span class="text-sm font-bold text-slate-800">İmza #${sig.index}</span>
-                ${isBestOverall ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">En İyi</span>' : ''}
+                <span class="text-sm font-bold text-slate-900">İmza #${sig.index}</span>
+                ${isBestOverall ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">En Yüksek</span>' : ''}
               </div>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${sig.passed ? 'bg-emerald-600 text-white' : 'bg-red-100 text-red-700'}">
                 %${sig.score} ${sig.passed ? '• Geçti' : '• Eşik Altı'}
               </span>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-600 bg-white/80 px-2.5 py-1.5 rounded-lg border border-slate-200/80">
-              <span>Ölçek: <strong class="text-slate-900">%${scalePct}</strong></span>
-              <span class="text-slate-300">|</span>
-              <span>Kaydırma: <strong class="text-slate-900">X: ${dxStr}, Y: ${dyStr}</strong></span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div class="bg-white rounded-lg p-1.5 border border-slate-200 text-center">
-                <img src="${sig.dataUrl}" alt="İmza ${sig.index}" class="w-full h-20 object-contain" />
-                <span class="block text-[10px] font-semibold text-slate-400 mt-1">Atılan İmza</span>
+
+            <div class="flex justify-center">
+              <div class="w-36 h-36 rounded-full overflow-hidden bg-white border-2 ${sig.passed ? 'border-emerald-400' : 'border-red-300'} shadow-inner flex items-center justify-center">
+                <img src="${sig.overlayDataUrl}" alt="Hizalanmış Örtüşme ${sig.index}" class="w-full h-full object-contain" />
               </div>
-              <div class="bg-white rounded-lg p-1.5 border border-slate-200 text-center">
-                <img src="${sig.overlayDataUrl}" alt="Örtüşme ${sig.index}" class="w-full h-20 object-contain" />
-                <span class="block text-[10px] font-semibold text-slate-400 mt-1">En İyi Hizalama</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] bg-white rounded-xl p-2 border border-slate-200">
+              <div>
+                <span class="block text-slate-400 font-medium">Ölçek</span>
+                <strong class="text-slate-900">%${sig.bestScalePct}</strong>
+              </div>
+              <div class="border-x border-slate-100">
+                <span class="block text-slate-400 font-medium">Açı</span>
+                <strong class="text-slate-900">${angleStr}</strong>
+              </div>
+              <div>
+                <span class="block text-slate-400 font-medium">Kaydırma</span>
+                <strong class="text-slate-900">${dxStr}, ${dyStr}</strong>
               </div>
             </div>
           `;
           listEl.appendChild(card);
         });
       }
-
-      // İlk yüklemede çerçeve boyutlarını hazırla
-      updateCropCanvasDimensions();
     })();
   </script>
 </body>
