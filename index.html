@@ -954,6 +954,18 @@
       inkPreviewCanvas.addEventListener('pointerleave', () => {
         if (!isErasing) eraserCursor.classList.add('hidden');
       });
+
+      async function openCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Tarayıcınız kamera erişimini desteklemiyor. Galeriden fotoğraf yükleyebilirsiniz.', 'error');
+          return;
+        }
+        try {
+          stopCamera();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false,
+          });
           state.cameraStream = stream;
           cameraVideo.srcObject = stream;
           cameraPanel.classList.remove('hidden');
@@ -975,8 +987,33 @@
       document.getElementById('btn-close-camera').addEventListener('click', stopCamera);
 
       document.getElementById('btn-capture-photo').addEventListener('click', () => {
-        if (!cameraVideo.videoWidth) return;
+        if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
         const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = cameraVideo.videoWidth;
+        tempCanvas.height = cameraVideo.videoHeight;
+        const tCtx = tempCanvas.getContext('2d');
+        tCtx.drawImage(cameraVideo, 0, 0, tempCanvas.width, tempCanvas.height);
+        const dataUrl = tempCanvas.toDataURL('image/png');
+        stopCamera();
+        loadReferenceImage(dataUrl);
+        showToast('Fotoğraf çekildi. İmzayı daire içine oturtabilirsiniz.', 'success');
+      });
+
+      document.getElementById('input-file-upload').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          stopCamera();
+          loadReferenceImage(ev.target.result);
+          showToast('Evrak fotoğrafı yüklendi.', 'success');
+        };
+        reader.onerror = () => {
+          showToast('Fotoğraf okunamadı. Lütfen başka bir görsel seçin.', 'error');
+        };
+        reader.readAsDataURL(file);
+      });
+
       // Gerçekçi örnek el yazısı ıslak imza üretici (silgi testi için tarih ve kaşe metinli)
       document.getElementById('btn-load-sample').addEventListener('click', () => {
         const c = document.createElement('canvas');
