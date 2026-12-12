@@ -300,16 +300,69 @@
 
             <!-- Sağ: Dairesel Mürekkep Maskesi Önizlemesi -->
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col items-center">
-              <p class="text-xs font-bold text-slate-700 mb-3 self-start">2. Arka Plan Temizleme (Mürekkep Önizleme)</p>
-              <div class="relative w-[220px] h-[220px] rounded-full overflow-hidden bg-white border-2 border-slate-300 shadow-inner flex items-center justify-center">
-                <canvas id="ink-preview-canvas" width="220" height="220" class="block"></canvas>
+              <div class="w-full flex items-center justify-between mb-2">
+                <p class="text-xs font-bold text-slate-700">2. Arka Plan Temizleme &amp; Silgi</p>
+                <span id="eraser-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Silgi Aktif</span>
               </div>
+
+              <!-- Etkileşimli Siyah-Beyaz Temizleme Tuvali -->
+              <div id="ink-preview-wrapper" class="relative w-[220px] h-[220px] rounded-full overflow-hidden bg-white border-2 border-slate-300 shadow-inner flex items-center justify-center">
+                <canvas id="ink-preview-canvas" width="220" height="220" class="touch-canvas block cursor-none"></canvas>
+                <!-- Dairesel Silgi / Onarım İmleci -->
+                <div id="eraser-cursor" class="hidden pointer-events-none absolute rounded-full border-2 border-rose-500 bg-rose-400/20 -translate-x-1/2 -translate-y-1/2 z-10"></div>
+              </div>
+
+              <!-- Eşik (Threshold) Ayarı -->
               <div class="w-full mt-3.5 flex items-center gap-2.5">
                 <span class="text-xs font-semibold text-slate-600">Eşik</span>
                 <input id="ink-threshold-slider" type="range" min="50" max="230" step="2" value="145" class="flex-1 h-2 bg-slate-200 rounded-lg cursor-pointer" />
                 <span id="ink-threshold-val" class="text-xs font-bold text-slate-800 w-8 text-right">145</span>
               </div>
-              <p class="text-[11px] text-slate-500 mt-1.5 self-start">Kağıt arka planı beyaz, sadece imza çizgileri siyah görünecek şekilde ayarlayın.</p>
+
+              <!-- Silgi Araç Çubuğu -->
+              <div class="w-full mt-3 pt-3 border-t border-slate-200 space-y-2.5">
+                <!-- Mod Seçimi: Silgi / Geri Boya -->
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-mode-erase" type="button"
+                    class="py-2 px-2.5 rounded-lg text-xs font-bold border-2 border-rose-600 bg-rose-50 text-rose-900 flex items-center justify-center gap-1.5 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m6.75 12H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                    </svg>
+                    <span>Silgi</span>
+                  </button>
+                  <button id="btn-mode-restore" type="button"
+                    class="py-2 px-2.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.876-5.814a1.151 1.151 0 00-1.597-1.597L14.146 6.32a15.996 15.996 0 00-4.649 4.763m3.42 3.42a6.776 6.776 0 00-3.42-3.42" />
+                    </svg>
+                    <span>Geri Boya / Onar</span>
+                  </button>
+                </div>
+
+                <!-- Silgi Boyutu -->
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-semibold text-slate-600 shrink-0">Boyut</span>
+                  <input id="eraser-size-slider" type="range" min="6" max="44" step="2" value="18" class="flex-1 h-2 bg-slate-200 rounded-lg cursor-pointer" />
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="eraser-size-dot" class="inline-block rounded-full bg-rose-500/80 border border-rose-700" style="width:14px;height:14px;"></span>
+                    <span id="eraser-size-val" class="text-[11px] font-bold text-slate-800 w-9 text-right">18px</span>
+                  </div>
+                </div>
+
+                <!-- Geri Al & Sıfırla -->
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-eraser-undo" type="button" disabled
+                    class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                    ↶ Geri Al (<span id="undo-count">0</span>)
+                  </button>
+                  <button id="btn-eraser-reset" type="button"
+                    class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition">
+                    Silinenleri Sıfırla
+                  </button>
+                </div>
+              </div>
+
+              <p class="text-[11px] text-slate-500 mt-2 self-start">İmzanın etrafındaki tarih, kaşe veya çizgileri parmağınızla/fareyle temizleyin.</p>
             </div>
           </div>
 
@@ -566,6 +619,9 @@
         refImage: null,
         refTransform: { scale: 1, x: 0, y: 0 },
         inkThreshold: 145,
+        eraserMode: 'erase', // 'erase' | 'restore'
+        eraserSize: 18,
+        undoStack: [],       // ImageData geçmişi (en fazla 20 adım)
         refGrid: null,       // Uint8Array(64*64)
         refBlur: null,       // Float32Array(112*112)
         refCount: 0,
@@ -670,6 +726,7 @@
         state.signatures = [];
         state.currentSigIndex = 0;
         state.hasDrawnCurrent = false;
+        clearEraserMask(false);
 
         document.getElementById('crop-panel').classList.add('hidden');
         document.getElementById('empty-upload-state').classList.remove('hidden');
@@ -729,17 +786,174 @@
       const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: true });
       const inkPreviewCanvas = document.getElementById('ink-preview-canvas');
       const inkPreviewCtx = inkPreviewCanvas.getContext('2d', { willReadFrequently: true });
+      const eraserCursor = document.getElementById('eraser-cursor');
 
-      async function openCamera() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Bu cihazda kamera erişimi desteklenmiyor. Lütfen fotoğraf yükleyin.', 'error');
-          return;
+      // Silgi maskesi için ayrı offscreen tuval (alpha > 128 olan yerler silinmiş kabul edilir)
+      const eraserMaskCanvas = document.createElement('canvas');
+      eraserMaskCanvas.width = inkPreviewCanvas.width;
+      eraserMaskCanvas.height = inkPreviewCanvas.height;
+      const eraserMaskCtx = eraserMaskCanvas.getContext('2d', { willReadFrequently: true });
+
+      function updateUndoUI() {
+        const undoBtn = document.getElementById('btn-eraser-undo');
+        const undoCount = document.getElementById('undo-count');
+        undoCount.textContent = state.undoStack.length;
+        undoBtn.disabled = state.undoStack.length === 0;
+      }
+
+      function pushEraserUndo() {
+        const snapshot = eraserMaskCtx.getImageData(0, 0, eraserMaskCanvas.width, eraserMaskCanvas.height);
+        state.undoStack.push(snapshot);
+        if (state.undoStack.length > 20) {
+          state.undoStack.shift();
         }
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-            audio: false
-          });
+        updateUndoUI();
+      }
+
+      function clearEraserMask(rerender = true) {
+        eraserMaskCtx.clearRect(0, 0, eraserMaskCanvas.width, eraserMaskCanvas.height);
+        state.undoStack = [];
+        updateUndoUI();
+        if (rerender && state.refImage) {
+          renderCropAndInkPreview();
+        }
+      }
+
+      function setEraserMode(mode) {
+        state.eraserMode = mode;
+        const btnErase = document.getElementById('btn-mode-erase');
+        const btnRestore = document.getElementById('btn-mode-restore');
+        const badge = document.getElementById('eraser-mode-badge');
+        const dot = document.getElementById('eraser-size-dot');
+
+        if (mode === 'erase') {
+          btnErase.className = 'py-2 px-2.5 rounded-lg text-xs font-bold border-2 border-rose-600 bg-rose-50 text-rose-900 flex items-center justify-center gap-1.5 transition';
+          btnRestore.className = 'py-2 px-2.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800';
+          badge.textContent = 'Silgi Aktif';
+          dot.className = 'inline-block rounded-full bg-rose-500/80 border border-rose-700';
+          eraserCursor.className = 'hidden pointer-events-none absolute rounded-full border-2 border-rose-500 bg-rose-400/20 -translate-x-1/2 -translate-y-1/2 z-10';
+        } else {
+          btnErase.className = 'py-2 px-2.5 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 flex items-center justify-center gap-1.5 transition';
+          btnRestore.className = 'py-2 px-2.5 rounded-lg text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-900 flex items-center justify-center gap-1.5 transition';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+          badge.textContent = 'Geri Boya Aktif';
+          dot.className = 'inline-block rounded-full bg-emerald-500/80 border border-emerald-700';
+          eraserCursor.className = 'hidden pointer-events-none absolute rounded-full border-2 border-emerald-600 bg-emerald-400/20 -translate-x-1/2 -translate-y-1/2 z-10';
+        }
+      }
+
+      document.getElementById('btn-mode-erase').addEventListener('click', () => setEraserMode('erase'));
+      document.getElementById('btn-mode-restore').addEventListener('click', () => setEraserMode('restore'));
+
+      document.getElementById('eraser-size-slider').addEventListener('input', (e) => {
+        state.eraserSize = parseInt(e.target.value, 10);
+        document.getElementById('eraser-size-val').textContent = state.eraserSize + 'px';
+        const dotSize = Math.max(8, Math.min(20, Math.round(state.eraserSize * 0.55)));
+        const dot = document.getElementById('eraser-size-dot');
+        dot.style.width = dotSize + 'px';
+        dot.style.height = dotSize + 'px';
+        eraserCursor.style.width = state.eraserSize + 'px';
+        eraserCursor.style.height = state.eraserSize + 'px';
+      });
+
+      document.getElementById('btn-eraser-undo').addEventListener('click', () => {
+        if (state.undoStack.length === 0) return;
+        const prev = state.undoStack.pop();
+        eraserMaskCtx.putImageData(prev, 0, 0);
+        updateUndoUI();
+        if (state.refImage) renderCropAndInkPreview();
+      });
+
+      document.getElementById('btn-eraser-reset').addEventListener('click', () => {
+        if (!state.refImage) return;
+        pushEraserUndo();
+        eraserMaskCtx.clearRect(0, 0, eraserMaskCanvas.width, eraserMaskCanvas.height);
+        renderCropAndInkPreview();
+        showToast('Silinen alanlar geri yüklendi.', 'info');
+      });
+
+      // Siyah-Beyaz Tuval Üzerinde Silgi / Geri Boya Pointer Etkileşimi
+      let isErasing = false;
+      let lastErasePt = null;
+
+      function getInkCanvasPoint(e) {
+        const rect = inkPreviewCanvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (inkPreviewCanvas.width / rect.width),
+          y: (e.clientY - rect.top) * (inkPreviewCanvas.height / rect.height),
+          cssX: e.clientX - rect.left,
+          cssY: e.clientY - rect.top,
+        };
+      }
+
+      function updateEraserCursorVisual(pt) {
+        eraserCursor.style.width = state.eraserSize + 'px';
+        eraserCursor.style.height = state.eraserSize + 'px';
+        eraserCursor.style.left = pt.cssX + 'px';
+        eraserCursor.style.top = pt.cssY + 'px';
+        eraserCursor.classList.remove('hidden');
+      }
+
+      function applyEraserStroke(fromPt, toPt) {
+        eraserMaskCtx.save();
+        eraserMaskCtx.globalCompositeOperation = state.eraserMode === 'erase' ? 'source-over' : 'destination-out';
+        eraserMaskCtx.strokeStyle = '#ffffff';
+        eraserMaskCtx.fillStyle = '#ffffff';
+        eraserMaskCtx.lineWidth = state.eraserSize;
+        eraserMaskCtx.lineCap = 'round';
+        eraserMaskCtx.lineJoin = 'round';
+
+        if (!fromPt) {
+          eraserMaskCtx.beginPath();
+          eraserMaskCtx.arc(toPt.x, toPt.y, state.eraserSize / 2, 0, Math.PI * 2);
+          eraserMaskCtx.fill();
+        } else {
+          eraserMaskCtx.beginPath();
+          eraserMaskCtx.moveTo(fromPt.x, fromPt.y);
+          eraserMaskCtx.lineTo(toPt.x, toPt.y);
+          eraserMaskCtx.stroke();
+        }
+        eraserMaskCtx.restore();
+        renderCropAndInkPreview();
+      }
+
+      inkPreviewCanvas.addEventListener('pointerdown', (e) => {
+        if (!state.refImage) return;
+        e.preventDefault();
+        isErasing = true;
+        inkPreviewCanvas.setPointerCapture(e.pointerId);
+        pushEraserUndo();
+        const pt = getInkCanvasPoint(e);
+        lastErasePt = pt;
+        updateEraserCursorVisual(pt);
+        applyEraserStroke(null, pt);
+      });
+
+      inkPreviewCanvas.addEventListener('pointermove', (e) => {
+        if (!state.refImage) return;
+        const pt = getInkCanvasPoint(e);
+        updateEraserCursorVisual(pt);
+        if (!isErasing) return;
+        e.preventDefault();
+        applyEraserStroke(lastErasePt, pt);
+        lastErasePt = pt;
+      });
+
+      inkPreviewCanvas.addEventListener('pointerup', () => {
+        isErasing = false;
+        lastErasePt = null;
+      });
+
+      inkPreviewCanvas.addEventListener('pointercancel', () => {
+        isErasing = false;
+        lastErasePt = null;
+        eraserCursor.classList.add('hidden');
+      });
+
+      inkPreviewCanvas.addEventListener('pointerleave', () => {
+        if (!isErasing) eraserCursor.classList.add('hidden');
+      });
           state.cameraStream = stream;
           cameraVideo.srcObject = stream;
           cameraPanel.classList.remove('hidden');
@@ -763,23 +977,7 @@
       document.getElementById('btn-capture-photo').addEventListener('click', () => {
         if (!cameraVideo.videoWidth) return;
         const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = cameraVideo.videoWidth;
-        tempCanvas.height = cameraVideo.videoHeight;
-        tempCanvas.getContext('2d').drawImage(cameraVideo, 0, 0);
-        const dataUrl = tempCanvas.toDataURL('image/png');
-        stopCamera();
-        loadReferenceImage(dataUrl);
-      });
-
-      document.getElementById('input-file-upload').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => loadReferenceImage(ev.target.result);
-        reader.readAsDataURL(file);
-      });
-
-      // Gerçekçi örnek el yazısı ıslak imza üretici
+      // Gerçekçi örnek el yazısı ıslak imza üretici (silgi testi için tarih ve kaşe metinli)
       document.getElementById('btn-load-sample').addEventListener('click', () => {
         const c = document.createElement('canvas');
         c.width = 320;
@@ -788,33 +986,49 @@
         ctx.fillStyle = '#f8f6f0';
         ctx.fillRect(0, 0, c.width, c.height);
 
+        // Etrafındaki istenmeyen resmi evrak yazıları (Silgi aracıyla temizlemek için)
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 15px Inter, sans-serif';
+        ctx.fillText('12.12.2026', 118, 86);
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.fillText('İmza / Kaşe', 120, 242);
+
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(64, 224);
+        ctx.lineTo(256, 224);
+        ctx.stroke();
+
+        // Gerçekçi ıslak imza
         ctx.strokeStyle = '#1e293b';
         ctx.lineWidth = 4.2;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(62, 182);
-        ctx.bezierCurveTo(82, 92, 118, 84, 108, 170);
-        ctx.bezierCurveTo(104, 198, 140, 128, 158, 148);
-        ctx.bezierCurveTo(172, 162, 166, 182, 192, 152);
-        ctx.bezierCurveTo(214, 126, 232, 105, 224, 164);
-        ctx.bezierCurveTo(220, 186, 252, 148, 272, 158);
+        ctx.moveTo(62, 178);
+        ctx.bezierCurveTo(82, 92, 118, 88, 108, 168);
+        ctx.bezierCurveTo(104, 194, 140, 128, 158, 146);
+        ctx.bezierCurveTo(172, 160, 166, 180, 192, 150);
+        ctx.bezierCurveTo(214, 124, 232, 105, 224, 162);
+        ctx.bezierCurveTo(220, 184, 252, 146, 272, 156);
         ctx.stroke();
 
         ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.moveTo(76, 206);
-        ctx.quadraticCurveTo(172, 188, 266, 200);
+        ctx.moveTo(76, 202);
+        ctx.quadraticCurveTo(172, 184, 266, 196);
         ctx.stroke();
 
         loadReferenceImage(c.toDataURL('image/png'));
-        showToast('Örnek evrak imzası yüklendi.', 'success');
+        showToast('Örnek evrak imzası yüklendi. Etrafındaki yazıları silgiyle temizleyebilirsiniz.', 'success');
       });
 
       function loadReferenceImage(src) {
         const img = new Image();
         img.onload = () => {
           state.refImage = img;
+          clearEraserMask(false);
           const initialScale = Math.max(cropCanvas.width / img.width, cropCanvas.height / img.height);
           state.refTransform = { scale: initialScale, x: 0, y: 0 };
 
@@ -887,6 +1101,7 @@
         cropCtx.restore();
 
         const imgData = cropCtx.getImageData(0, 0, w, h).data;
+        const maskData = eraserMaskCtx.getImageData(0, 0, w, h).data;
         const outData = inkPreviewCtx.createImageData(w, h);
         const out = outData.data;
         const thresh = state.inkThreshold;
@@ -900,8 +1115,9 @@
             const dx = x - cx;
             const dy = y - cy;
             const inside = (dx * dx + dy * dy) <= rSq;
+            const isErased = maskData[idx + 3] > 128;
             const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
-            const isInk = inside && lum < thresh;
+            const isInk = inside && !isErased && lum < thresh;
 
             const v = isInk ? 15 : 255;
             out[idx] = v;
